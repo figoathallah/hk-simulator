@@ -1,19 +1,27 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from "react";
 
+export type Gender = "male" | "female" | "nb";
 export type Team = "red" | "blue" | "black";
 export type Station = "apps" | "fish" | "meat" | "garnish" | "dessert";
 
 export interface Chef {
   id: string;
   name: string;
-  nickname?: string;
+  nickname: string;
+  avatar?: string;
+  gender: Gender;
+  pronouns: {
+    sub: string;
+    obj: string;
+    pos: string;
+  };
   team: Team;
   station: Station;
-  avatar?: string;
   mistakes: number;
   highlights: number;
   eliminated: boolean;
+  logs: string[];
 }
 
 interface ChefContextType {
@@ -30,11 +38,19 @@ export const chefProvider: React.FC<{ children: React.ReactNode }> = ({
   const defaultChefs: Chef[] = Array.from({ length: 20 }, (_, i) => ({
     id: `chef-${i}`,
     name: `${i + 1}`,
+    nickname: `Chef ${i + 1}`,
+    gender: "nb",
+    pronouns: {
+      sub: "they",
+      obj: "them",
+      pos: "their",
+    },
     team: i < 10 ? "blue" : "red",
     station: "apps",
     mistakes: 0,
     highlights: 0,
     eliminated: false,
+    logs: [],
   }));
   const [chefs, setChefs] = useState<Chef[]>(() => {
     if (typeof window === "undefined") return defaultChefs;
