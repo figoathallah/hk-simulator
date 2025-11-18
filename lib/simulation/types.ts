@@ -1,3 +1,5 @@
+export type Gender = "male" | "female" | "nb";
+export type Team = "red" | "blue" | "black";
 export type Station = "apps" | "fish" | "meat" | "garnish" | "dessert";
 
 export interface Chef {
@@ -13,11 +15,13 @@ export interface Chef {
     pos: string;
   };
 
-  team: "red" | "blue";
+  team: "red" | "blue" | "black";
   station: Station;
 
-  mistakes: number;
-  highlights: number;
+  mistakesTotal: number;
+  highlightsTotal: number;
+  mistakesService: number;
+  highlightsService: number;
   eliminated: boolean;
   logs: string[];
 }

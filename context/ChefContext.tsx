@@ -1,28 +1,6 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from "react";
-
-export type Gender = "male" | "female" | "nb";
-export type Team = "red" | "blue" | "black";
-export type Station = "apps" | "fish" | "meat" | "garnish" | "dessert";
-
-export interface Chef {
-  id: string;
-  name: string;
-  nickname: string;
-  avatar?: string;
-  gender: Gender;
-  pronouns: {
-    sub: string;
-    obj: string;
-    pos: string;
-  };
-  team: Team;
-  station: Station;
-  mistakes: number;
-  highlights: number;
-  eliminated: boolean;
-  logs: string[];
-}
+import { Chef } from "@/lib/simulation/types";
 
 interface ChefContextType {
   chefs: Chef[];
@@ -47,8 +25,10 @@ export const chefProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     team: i < 10 ? "blue" : "red",
     station: "apps",
-    mistakes: 0,
-    highlights: 0,
+    mistakesTotal: 0,
+    highlightsTotal: 0,
+    mistakesService: 0,
+    highlightsService: 0,
     eliminated: false,
     logs: [],
   }));
