@@ -1,4 +1,5 @@
 import { Chef } from "./types";
+import { PleaResult } from "./simulatePleas";
 
 export interface EliminationResult {
   elimRed?: Chef;
@@ -8,40 +9,47 @@ export interface EliminationResult {
 export function eliminateChefs(
   nomRed: Chef[],
   nomBlue: Chef[],
-  chefs: Chef[]
+  pleasRed: PleaResult[],
+  pleasBlue: PleaResult[]
 ): EliminationResult {
-  let elimRed: Chef | undefined = undefined;
-  let elimBlue: Chef | undefined = undefined;
+  return {
+    elimRed: eliminateWorst(nomRed, pleasRed),
+    elimBlue: eliminateWorst(nomBlue, pleasBlue),
+  };
+}
 
-  function eliminateWorst(nominees: Chef[]): Chef | undefined {
-    if (nominees.length === 0) return undefined;
+function eliminateWorst(
+  nominees: Chef[],
+  pleas: PleaResult[]
+): Chef | undefined {
+  if (nominees.length === 0) return undefined;
 
-    const sorted = [...nominees].sort((a, b) => {
-      if (b.mistakesService !== a.mistakesService) {
-        return b.mistakesService - a.mistakesService;
-      }
-      if (a.highlightsService !== b.highlightsService) {
-        return a.highlightsService - b.highlightsService;
-      }
+  const pleaMap = new Map(pleas.map((p) => [p.chef.id, p.strength]));
 
-      if (b.mistakesTotal !== a.mistakesTotal) {
-        return b.mistakesTotal - a.mistakesTotal;
-      }
-      if (a.highlightsTotal !== b.highlightsTotal) {
-        return a.highlightsTotal - b.highlightsTotal;
-      }
+  function scoreChef(c: Chef): number {
+    let score =
+      c.mistakesService * 3 -
+      c.highlightsService * 2 +
+      c.mistakesTotal * 1 -
+      c.highlightsTotal * 0.5;
 
-      return Math.random() < 0.5 ? -1 : 1;
-    });
+    const pleaStrength = pleaMap.get(c.id);
 
-    const chosen = sorted[0];
-    chosen.eliminated = true;
+    if (pleaStrength === "strong" && Math.random() < 0.5) {
+      score -= 2;
+    }
 
-    return chosen;
+    if (pleaStrength === "weak" && Math.random() < 0.5) {
+      score += 2;
+    }
+
+    return score;
   }
 
-  elimRed = eliminateWorst(nomRed);
-  elimBlue = eliminateWorst(nomBlue);
+  const sorted = [...nominees].sort((a, b) => scoreChef(b) - scoreChef(a));
 
-  return { elimRed, elimBlue };
+  const eliminated = sorted[0];
+  eliminated.eliminated = true;
+
+  return eliminated;
 }
