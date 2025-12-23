@@ -3,12 +3,20 @@ import { simulatePrep } from "./simulatePrep";
 import { simulateService } from "./simulateService";
 import { determineResults, ResultSummary } from "./determineResults";
 import { nominateChefs, NominationResult } from "./nominateChefs";
+import { simulatePleas, PleaResult } from "./simulatePleas";
+import { eliminateChefs, EliminationResult } from "./eliminateChefs";
+import { useEffect } from "react";
 
 export interface DayResult {
   prepLogs: string[];
   serviceLogs: string[];
   results: ResultSummary;
   nominations: NominationResult;
+  pleas: {
+    red: PleaResult[];
+    blue: PleaResult[];
+  };
+  eliminations: EliminationResult;
 }
 
 export function simulateDay(chefs: Chef[]): DayResult {
@@ -33,10 +41,25 @@ export function simulateDay(chefs: Chef[]): DayResult {
 
   const nominations = nominateChefs(chefs, results);
 
+  const redPleas = simulatePleas(nominations.nomRed);
+  const bluePleas = simulatePleas(nominations.nomBlue);
+
+  const eliminations = eliminateChefs(
+    nominations.nomRed,
+    nominations.nomBlue,
+    redPleas,
+    bluePleas
+  );
+
   return {
     prepLogs,
     serviceLogs,
     results,
     nominations,
+    pleas: {
+      red: redPleas,
+      blue: bluePleas,
+    },
+    eliminations,
   };
 }

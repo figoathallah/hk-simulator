@@ -4,52 +4,76 @@ import { PleaResult } from "./simulatePleas";
 export interface EliminationResult {
   elimRed?: Chef;
   elimBlue?: Chef;
+  logs: String[];
 }
 
 export function eliminateChefs(
   nomRed: Chef[],
   nomBlue: Chef[],
-  pleasRed: PleaResult[],
-  pleasBlue: PleaResult[]
+  redPleas: PleaResult[],
+  bluePleas: PleaResult[]
 ): EliminationResult {
+  const logs: string[] = [];
+  let elimRed: Chef | undefined;
+  let elimBlue: Chef | undefined;
+
+  function eliminateWorst(
+    nominees: Chef[],
+    pleas: PleaResult[]
+  ): Chef | undefined {
+    if (nominees.length === 0) return undefined;
+
+    const sorted = [...nominees].sort((a, b) => {
+      if (b.mistakesService !== a.mistakesService) {
+        return b.mistakesService - a.mistakesService;
+      }
+      if (a.highlightsService !== b.highlightsService) {
+        return a.highlightsService - b.highlightsService;
+      }
+      if (b.mistakesTotal !== a.mistakesTotal) {
+        return b.mistakesTotal - a.mistakesTotal;
+      }
+      if (a.highlightsTotal !== b.highlightsTotal) {
+        return a.highlightsTotal - b.highlightsTotal;
+      }
+      return Math.random() < 0.5 ? -1 : 1;
+    });
+
+    const chosen = sorted[0];
+    chosen.eliminated = true;
+    return chosen;
+  }
+
+  logs.push(openingLine());
+  logs.push("The person leaving Hell's Kitchen is...");
+
+  elimRed = eliminateWorst(nomRed, redPleas);
+  elimBlue = eliminateWorst(nomBlue, bluePleas);
+
+  if (elimRed) {
+    logs.push(jacketLine(elimRed));
+  }
+
+  if (elimBlue) {
+    logs.push(jacketLine(elimBlue));
+  }
+
   return {
-    elimRed: eliminateWorst(nomRed, pleasRed),
-    elimBlue: eliminateWorst(nomBlue, pleasBlue),
+    elimRed,
+    elimBlue,
+    logs,
   };
 }
 
-function eliminateWorst(
-  nominees: Chef[],
-  pleas: PleaResult[]
-): Chef | undefined {
-  if (nominees.length === 0) return undefined;
+function jacketLine(chef: Chef): string {
+  return `${chef.nickname}, take off your jacket and leave Hell's Kitchen.`;
+}
 
-  const pleaMap = new Map(pleas.map((p) => [p.chef.id, p.strength]));
-
-  function scoreChef(c: Chef): number {
-    let score =
-      c.mistakesService * 3 -
-      c.highlightsService * 2 +
-      c.mistakesTotal * 1 -
-      c.highlightsTotal * 0.5;
-
-    const pleaStrength = pleaMap.get(c.id);
-
-    if (pleaStrength === "strong" && Math.random() < 0.5) {
-      score -= 2;
-    }
-
-    if (pleaStrength === "weak" && Math.random() < 0.5) {
-      score += 2;
-    }
-
-    return score;
-  }
-
-  const sorted = [...nominees].sort((a, b) => scoreChef(b) - scoreChef(a));
-
-  const eliminated = sorted[0];
-  eliminated.eliminated = true;
-
-  return eliminated;
+function openingLine(): string {
+  const options = [
+    "Based on tonight's service...",
+    "I’ve made my decision.",
+    "This was not an easy decision. But...",
+  ];
+  return options[Math.floor(Math.random() * options.length)];
 }

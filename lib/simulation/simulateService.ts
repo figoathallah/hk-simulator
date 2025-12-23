@@ -133,7 +133,6 @@ export function simulateService(chefs: Chef[]): string {
         }
       }
 
-      // Check for team ejection
       if (teamIsEjected(chefs, "red")) {
         redEjected = true;
         logs.push("RED TEAM has been ejected from service!");
